@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- 
+        DIHAPUS: Link ikon .png yang rusak.
+        DITAMBAH: Favicon SVG inline (Emoji Kue) 
+    -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎂</text></svg>">
+    
+    <title>Selamat Ulang Tahun!</title>
+    
+    <!-- Dihapus: Bootstrap CSS (kita akan gunakan style kustom) -->
+    
+    <!-- SweetAlert2 CSS (Tetap digunakan) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    
+    <!-- DITAMBAH: Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+
+    <!-- DITAMBAH: CSS Kustom untuk tampilan baru -->
+    <style>
+        :root {
+            --bg-color-1: #fbc2eb;
+            --bg-color-2: #a6c1ee;
+            --text-color: #333;
+            --card-bg: rgba(255, 255, 255, 0.3);
+            --shadow-color: rgba(0, 0, 0, 0.15);
+            --button-bg: #ffffff;
+            --button-text: #d63384;
+            --heart-color: #e61b6f;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: var(--text-color);
+            
+            /* Latar belakang gradien animasi */
+            background: linear-gradient(135deg, var(--bg-color-1), var(--bg-color-2));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+
+            /* Tata letak flex untuk footer */
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Kontainer utama untuk menengahkan konten */
+        .main-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        /* Tombol "Click Here" yang baru */
+        #button {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 50px;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            box-shadow: 0 10px 30px var(--shadow-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        #button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px var(--shadow-color);
+            animation-play-state: paused;
+        }
+
+        /* Animasi denyut untuk tombol */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        /* Kartu Kaca (Glassmorphism) untuk pesan terakhir */
+        #iloveyou {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 3rem 4rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Teks "Happy Birthday" dengan font Pacifico */
+        #birthdayMessage {
+            font-family: 'Pacifico', cursive;
+            font-size: clamp(2rem, 10vw, 3.5rem);
+            color: var(--text-color);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        #birthdayMessage h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        /* Footer "Made with.." */
+        #hati {
+            padding: 20px;
+            text-align: center;
+            color: rgba(0, 0, 0, 0.7);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        #hati:hover {
+            color: var(--heart-color);
+        }
+
+        /* Kustomisasi SweetAlert */
+        .swal2-popup {
+            border-radius: 15px !important;
+            font-family: 'Poppins', sans-serif !important;
+        }
+        .swal2-title {
+            font-weight: 600 !important;
+        }
+        .swal2-confirm, .swal2-cancel {
+            border-radius: 8px !important;
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Dihapus: class Bootstrap, diganti .main-container -->
+    <div class="main-container">
+        <button id="button" onclick="mulai(); music()">
+            Klik Aku!
+        </button>
+        <div id="iloveyou" style="display: none">
+            <h2 id="birthdayMessage" class="text-center">
+                Selamat Ulang Tahun<br><span id="birthdayName"></span>!
+            </h2>
+            <h2 class="text-center" style="font-size: 3rem; margin-top: 1rem;">&#x1F389;</h2>
+        </div>
+    </div>
+    
+    <!-- Footer Hati -->
+    <span id="hati" onclick="hati()"></span>
+
+    <!-- Dihapus: Tag <audio> dengan file mp3 lokal -->
+
+    <!-- SweetAlert2 JS (Tetap digunakan) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.all.min.js"></script>
+    
+    <!-- DITAMBAH: Tone.js untuk musik (pengganti mp3) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    
+    <!-- Confetti JS (Tetap digunakan) -->
+    <script type="text/javascript" src="https://www.cssscript.com/demo/confetti-falling-animation/confetti.js"></script>
+
+    <script type="text/javascript">
+        const author = "Seseorang"; // Ganti dengan nama Anda
+        document.getElementById("hati").innerHTML = `Dibuat dengan &#x1F499; oleh ${author}`;
+        
+        const swals = Swal.mixin({
+            cancelButtonColor: "#d33",
+            confirmButtonColor: "#3085d6",
+        });
+
+        // --- Logika Musik Baru dengan Tone.js ---
+        let audioPlaying = false;
+        let synth;
+        let melody;
+
+        function setupMusic() {
+            // Inisialisasi synth (piano sederhana)
+            synth = new Tone.Synth({
+                oscillator: { type: 'triangle' },
+                envelope: { attack: 0.02, decay: 0.1, sustain: 0.3, release: 1 }
+            }).toDestination();
+
+            // Melodi "Selamat Ulang Tahun"
+            const notes = [
+                'C4', 'C4', 'D4', 'C4', 'F4', 'E4', 
+                'C4', 'C4', 'D4', 'C4', 'G4', 'F4', 
+                'C4', 'C4', 'C5', 'A4', 'F4', 'E4', 'D4', 
+                'Bb4', 'Bb4', 'A4', 'F4', 'G4', 'F4'
+            ];
+            const durations = [
+                '8n', '8n', '4n', '4n', '4n', '2n',
+                '8n', '8n', '4n', '4n', '4n', '2n',
+                '8n', '8n', '4n', '4n', '4n', '4n', '2n',
+                '8n', '8n', '4n', '4n', '4n', '2n'
+            ];
+
+            let time = 0;
+            melody = new Tone.Sequence((now, note) => {
+                const duration = durations[melody.progress];
+                synth.triggerAttackRelease(note, duration, now);
+            }, notes, '4n');
+            
+            melody.loop = true; // Loop melodi
+            Tone.Transport.bpm.value = 110;
+        }
+
+        function music() {
+            if (!synth) {
+                setupMusic();
+            }
+            
+            // Konteks Audio perlu dimulai oleh interaksi pengguna
+            Tone.start();
+
+            if (!audioPlaying) {
+                Tone.Transport.start();
+                melody.start(0);
+                audioPlaying = true;
+            } else {
+                stopMusic(); // Jika diklik lagi, musik berhenti
+            }
+        }
+
+        function stopMusic() {
+            if (melody) {
+                melody.stop(0);
+                Tone.Transport.stop();
+            }
+            if (synth) {
+                synth.releaseAll();
+            }
+            audioPlaying = false;
+        }
+        // --- Akhir Logika Musik Baru ---
+
+
+        // Logika SweetAlert (Asli, tidak diubah)
+        async function mulai() {
+            await swals.fire(
+                "Halo!",
+                "Karena ini hari yang spesial buat kamu",
+                "question"
+            );
+            await swals.fire("Aku mau ngucapin sesuatu nih ke kamu");
+
+            /*
+            var { value: nama } = await swals.fire({
+                title: "Oh iya tulis nama kamu dulu di sini",
+                input: "text",
+                inputPlaceholder: "Nama kamu..."
+            });
+
+            if (!nama) {
+                stopMusic();
+                return;
+            }
+            */
+            const nama = "kamila"; // <-- NAMA SUDAH DITETAPKAN
+
+            document.getElementById("birthdayName").textContent = nama;
+            var { isConfirmed: sayang } = await swals.fire({
+                title: `${nama} hari ini ulang tahun ya?`,
+                confirmButtonText: "Iya, bener!",
+                cancelButtonText: "Bukan :(",
+                showCancelButton: true,
+            });
+
+            if (!sayang) {
+                stopMusic();
+                return;
+            }
+
+            await swals.fire("Cie.. udah makin dewasa aja nih hehe");
+
+            /*
+            var { value: persen } = await swals.fire({
+                title: "Hari ini kamu ulang tahun yang ke berapa?",
+                icon: "question",
+                input: "range",
+                inputAttributes: {
+                    min: 10,
+                    max: 100,
+                },
+                inputValue: 17, // Nilai default
+            });
+
+            if (!persen) {
+                stopMusic();
+                return;
+            }
+            */
+            const persen = "19"; // <-- UMUR SUDAH DITETAPKAN
+
+            await swals.fire(
+                `Selamat ya.. Semoga di umur yang ke-${persen} ini, hari-hari kamu selalu dipenuhi dengan kebahagiaan :)`
+            );
+            await swals.fire("aku selalu bangga sama kamu loh");
+            var { isConfirmed: kangen } = await swals.fire({
+                title: "Dan semoga di tahun ini, apa yang kamu inginkan bisa terwujud",
+                confirmButtonText: "Aamiin",
+            });
+
+            if (!kangen) {
+                stopMusic();
+                return;
+            }
+
+            await swals.fire(
+                "Jangan lupain aku yaa 😉:)"
+            );
+            await swals.fire("Maaf yaa mil cuma bisa ngucapin lewat ini hehe");
+            await swals.fire(`Oh iya ${nama}, satu lagii yaa`);
+            await swals.fire("Coba klik ikon hati di paling bawah dong");
+        }
+
+        function hati() {
+            document.getElementById("button").style.display = "none";
+            document.getElementById("iloveyou").style.display = "block";
+            startConfetti(); // Memulai confetti dari script
+        }
+    </script>
+
+</body>
+</html>
